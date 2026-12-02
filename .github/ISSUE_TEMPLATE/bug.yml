@@ -1,0 +1,9 @@
+name: Bug report
+description: Report a publishing or reader problem
+body:
+  - type: textarea
+    attributes:
+      label: What happened and how can we reproduce it?
+      description: Include the Folio revision, Racket or browser version, and a small example if available.
+    validations:
+      required: true

@@ -1,0 +1,53 @@
+name: Build and check a Folio book
+description: Install the locked toolchain, render the book and run its browser checks.
+inputs:
+  browser-config:
+    description: Project-relative path to browser test settings.
+    required: true
+  checks:
+    description: Optional project-relative executable with book-specific checks.
+    required: false
+runs:
+  using: composite
+  steps:
+    - uses: Bogdanp/setup-racket@2466913449df77df2bad149d1f2fc4e1ea4795dd # v1.15
+      with:
+        version: '9.3'
+        distribution: full
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        node-version: '22.22.0'
+    - name: Install locked publication dependencies
+      shell: bash
+      env:
+        FOLIO_ACTION: ${{ github.action_path }}
+      run: "$FOLIO_ACTION/../../../scripts/install"
+    - name: Run the book-specific checks
+      if: inputs.checks != ''
+      shell: bash
+      env:
+        BOOK_CHECKS: ${{ inputs.checks }}
+      run: bash "$BOOK_CHECKS"
+    - name: Render and compare independent publications
+      shell: bash
+      run: |
+        raco folio build
+        raco folio check
+        scratch=$(mktemp -d)
+        trap 'rm -rf "$scratch"' EXIT
+        raco folio --output "$scratch/dist" build
+        diff -qr dist "$scratch/dist"
+    - name: Check reader interaction and capture screenshots
+      shell: bash
+      env:
+        FOLIO_ACTION: ${{ github.action_path }}
+        BROWSER_CONFIG: ${{ inputs.browser-config }}
+      run: |
+        folio_root=$(cd "$FOLIO_ACTION/../../.." && pwd)
+        npm --prefix "$folio_root" ci
+        "$folio_root/node_modules/.bin/playwright" install --with-deps chromium
+        "$folio_root/scripts/browser-test" dist "$BROWSER_CONFIG" visual-review
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: browser-visual-review
+        path: visual-review/

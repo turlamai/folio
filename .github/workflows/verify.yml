@@ -1,0 +1,60 @@
+name: Verify and publish Folio
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: Bogdanp/setup-racket@2466913449df77df2bad149d1f2fc4e1ea4795dd # v1.15
+        with:
+          version: '9.3'
+          distribution: full
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.22.0'
+      - run: scripts/install
+      - run: raco test folio/private/passages.rkt folio/tables.rkt
+      - name: Build and compare two independent publications
+        run: |
+          raco folio --manifest examples/quickstart/folio.rktd build
+          raco folio --manifest examples/quickstart/folio.rktd check
+          scripts/build-site
+          diff -qr dist public-build/demo
+      - name: Exercise the reader in Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          scripts/browser-test dist examples/quickstart/reader-test.json visual-review
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-visual-review
+          path: visual-review/
+      - name: Upload Pages output
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: public-build
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency: folio-pages
+    steps:
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        id: pages

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN" data-kit-id="folio">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="基于 Pollen 和 Racket 的开源技术书籍出版框架。">
+  <link rel="canonical" href="https://folio.jrtx.site/">
+  <title>Folio · 技术书籍出版</title>
+  <link rel="stylesheet" href="family.css">
+  <link rel="stylesheet" href="site.css">
+  <script type="application/json" id="kit-i18n">
+  {
+    "zh": {
+      "__meta__": {"title": "Folio · 技术书籍出版", "description": "基于 Pollen 和 Racket 的开源技术书籍出版框架。"},
+      "nav.docs": "文档", "nav.theme": "切换主题",
+      "hero.title": "把技术手稿出版成书",
+      "hero.body": "Folio 用 Racket 和 Pollen 将章节构建为静态书站，带有全文搜索、阅读设置和可分享的段落链接。",
+      "hero.demo": "试读示例", "hero.source": "查看源码",
+      "books.title": "使用 Folio 的书",
+      "books.racket": "Racket 编程入门", "books.racket.about": "用可运行的示例学习 Racket 编程。",
+      "books.fundamentals": "AI 时代的基本功", "books.fundamentals.about": "理解机器、网络与云端，掌握和 AI 一起做事的工程常识。",
+      "footer.feedback": "反馈问题", "footer.family": "TurLamAI 产品"
+    },
+    "en": {
+      "__meta__": {"title": "Folio · Publish technical books", "description": "An open-source technical book publishing framework built on Pollen and Racket."},
+      "nav.docs": "Documentation", "nav.theme": "Switch theme",
+      "hero.title": "Publish your technical manuscript",
+      "hero.body": "Folio uses Racket and Pollen to build a static book with full-text search, reading preferences, and links to individual passages.",
+      "hero.demo": "Read the sample", "hero.source": "View source",
+      "books.title": "Books using Folio",
+      "books.racket": "An Introduction to Racket", "books.racket.about": "Learn Racket programming in Chinese through runnable examples.",
+      "books.fundamentals": "Fundamentals for the AI Era", "books.fundamentals.about": "A Chinese guide to machines, networks, the cloud, and engineering with AI.",
+      "footer.feedback": "Report an issue", "footer.family": "TurLamAI products"
+    }
+  }
+  </script>
+  <script defer src="family.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <header class="kit-nav">
+    <div class="kit-container kit-nav-inner">
+      <a class="kit-brand" href="./">Folio</a>
+      <nav class="kit-nav-links" aria-label="Navigation">
+        <a data-docs href="https://github.com/turlamai/folio/blob/main/README.zh-CN.md" data-i18n="nav.docs">文档</a>
+        <a href="https://github.com/turlamai/folio">GitHub</a>
+      </nav>
+      <div class="kit-nav-actions">
+        <div class="kit-lang">
+          <button class="kit-lang-btn" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="kit-lang-current">简体中文</span>
+          </button>
+          <ul class="kit-lang-menu">
+            <li><button type="button" data-kit-lang="zh">简体中文</button></li>
+            <li><button type="button" data-kit-lang="en">English</button></li>
+          </ul>
+        </div>
+        <button class="kit-icon-btn kit-theme-toggle" type="button" aria-pressed="false" aria-label="切换主题" data-i18n-attr="aria-label" data-i18n-key="nav.theme">
+          <svg class="kit-icon-sun" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="4"/><path d="M10 1v2m0 14v2M1 10h2m14 0h2M4 4l1.5 1.5m9 9L16 16M4 16l1.5-1.5m9-9L16 4"/></svg>
+          <svg class="kit-icon-moon" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="kit-hero">
+      <div class="kit-container">
+        <h1 data-i18n="hero.title">把技术手稿出版成书</h1>
+        <p class="kit-lead" data-i18n="hero.body">Folio 用 Racket 和 Pollen 将章节构建为静态书站，带有全文搜索、阅读设置和可分享的段落链接。</p>
+        <div class="kit-btn-row">
+          <a class="kit-btn kit-btn--primary" href="demo/" data-i18n="hero.demo">试读示例</a>
+          <a class="kit-btn kit-btn--secondary" href="https://github.com/turlamai/folio" data-i18n="hero.source">查看源码</a>
+        </div>
+      </div>
+    </section>
+    <section class="kit-section kit-section--alt kit-section--tight">
+      <div class="kit-container">
+        <h2 class="kit-h2" data-i18n="books.title">使用 Folio 的书</h2>
+        <div class="kit-grid kit-grid--2">
+          <article class="kit-card"><h3><a href="https://racket.jrtx.site/" data-i18n="books.racket">Racket 编程入门</a></h3><p data-i18n="books.racket.about">用可运行的示例学习 Racket 编程。</p></article>
+          <article class="kit-card"><h3><a href="https://fundamentals.jrtx.site/" data-i18n="books.fundamentals">AI 时代的基本功</a></h3><p data-i18n="books.fundamentals.about">理解机器、网络与云端，掌握和 AI 一起做事的工程常识。</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="kit-footer">
+    <div class="kit-container">
+      <span>Folio · MIT</span>
+      <nav aria-label="Project">
+        <a data-docs href="https://github.com/turlamai/folio/blob/main/README.zh-CN.md" data-i18n="nav.docs">文档</a>
+        <a href="https://github.com/turlamai/folio/issues" data-i18n="footer.feedback">反馈问题</a>
+        <a href="https://jrtx.site/" data-i18n="footer.family">TurLamAI 产品</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

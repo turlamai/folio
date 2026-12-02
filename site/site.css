@@ -1,0 +1,6 @@
+.kit-hero { padding-block: clamp(84px, 13vw, 154px); }
+.kit-hero h1 { max-width: 14ch; margin-inline: auto; }
+.kit-hero .kit-lead { max-width: 38rem; }
+.kit-footer .kit-container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px 28px; }
+.kit-footer nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+html[data-theme="light"] .kit-icon-moon, html[data-theme="dark"] .kit-icon-sun { display: none; }

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+output=${1:-public-build}
+if [[ -e "$output" ]]; then
+  printf 'Site output already exists: %s\n' "$output" >&2
+  exit 1
+fi
+kit_rev=$(cat "$root/site/site-kit.lock")
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+git -C "$scratch" init -q
+git -C "$scratch" fetch -q --depth=1 https://github.com/turlamai/site-kit.git "$kit_rev"
+git -C "$scratch" checkout -q --detach "$kit_rev"
+mkdir -p "$output"
+cp "$root/site/"{index.html,site.css,site.js,CNAME} "$output/"
+cp -R "$scratch/dist/." "$output/"
+cp "$scratch/LICENSE" "$output/LICENSE-site-kit.txt"
+raco folio --manifest "$root/examples/quickstart/folio.rktd" --output "$output/demo" build
+touch "$output/.nojekyll"

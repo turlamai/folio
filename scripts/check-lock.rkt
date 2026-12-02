@@ -1,0 +1,11 @@
+#lang racket/base
+(require pkg/lib pkg/path racket/file racket/path racket/runtime-path)
+(define-runtime-path locked "../locks/catalog/pkg")
+(define user (installed-pkg-table #:scope 'user))
+(define installation (installed-pkg-table #:scope 'installation))
+(for ([path (in-list (directory-list locked #:build? #t))])
+  (define name (path->string (file-name-from-path path)))
+  (define metadata (hash-ref user name (lambda () (hash-ref installation name #f))))
+  (define expected (hash-ref (call-with-input-file path read) 'checksum))
+  (unless (and metadata (equal? (pkg-info-checksum metadata) expected))
+    (raise-user-error 'folio "unexpected version of ~a; run scripts/install in a fresh PLTUSERHOME" name)))
