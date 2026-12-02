@@ -37,10 +37,8 @@ jobs:
       - name: Check product home and sample navigation
         run: node test/site.mjs public-build visual-review
       - name: Verify whole-book PDF and EPUB
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fonts-noto-cjk poppler-utils
-          scripts/verify-export-ci
+        timeout-minutes: 9
+        run: scripts/verify-export-ci
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: browser-visual-review

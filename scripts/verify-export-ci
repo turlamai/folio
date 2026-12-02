@@ -4,8 +4,8 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 pandoc_archive=pandoc-3.8.3-linux-amd64.tar.gz
 epubcheck_archive=epubcheck-5.3.0.zip
-curl -fsSL --retry 3 "https://github.com/jgm/pandoc/releases/download/3.8.3/$pandoc_archive" -o "$scratch/$pandoc_archive"
-curl -fsSL --retry 3 "https://github.com/w3c/epubcheck/releases/download/v5.3.0/$epubcheck_archive" -o "$scratch/$epubcheck_archive"
+curl -fsSL --connect-timeout 10 --max-time 100 --retry 2 "https://github.com/jgm/pandoc/releases/download/3.8.3/$pandoc_archive" -o "$scratch/$pandoc_archive"
+curl -fsSL --connect-timeout 10 --max-time 100 --retry 2 "https://github.com/w3c/epubcheck/releases/download/v5.3.0/$epubcheck_archive" -o "$scratch/$epubcheck_archive"
 (
   cd "$scratch"
   printf '%s  %s\n' \
@@ -17,7 +17,12 @@ curl -fsSL --retry 3 "https://github.com/w3c/epubcheck/releases/download/v5.3.0/
 export FOLIO_PANDOC="$scratch/pandoc-3.8.3/bin/pandoc"
 raco folio --format pdf --destination "$scratch/quickstart.pdf" export
 raco folio --format epub --destination "$scratch/quickstart.epub" export
-pdfinfo "$scratch/quickstart.pdf"
-pdftotext "$scratch/quickstart.pdf" "$scratch/quickstart.txt"
-grep -q string-append "$scratch/quickstart.txt"
+node --input-type=module - "$scratch/quickstart.pdf" <<'JS'
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const pdf = readFileSync(process.argv[2], 'latin1');
+assert.ok(pdf.startsWith('%PDF-'));
+assert.match(pdf, /\/StructTreeRoot\b/);
+assert.match(pdf, /\/Type \/Pages[\s\S]*?\/Count [3-9]\b/);
+JS
 java -jar "$scratch/epubcheck-5.3.0/epubcheck.jar" "$scratch/quickstart.epub"
