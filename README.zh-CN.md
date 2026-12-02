@@ -38,5 +38,5 @@ python3 -m http.server 8765 --directory dist
 
 ## 状态与反馈
 
-Racket Package Catalog 待登记，目前可从固定的 Git 提交安装。阅读器包含单章打印样式，也提供
+Folio 已收录在 [Racket Package Catalog](https://pkgs.racket-lang.org/package/folio)。需要可复现构建时，请使用固定的 Git 提交与锁定文件。阅读器包含单章打印样式，也提供
 [整书 PDF 与 EPUB 导出预览](design/EXPORT.zh-CN.md)。请通过本仓 Issues 反馈问题或建议。Folio 使用 [MIT 许可证](LICENSE)。

@@ -51,7 +51,7 @@ currently Chinese.
 
 ## Status and feedback
 
-A catalog entry is pending. Use a pinned Git checkout to install.
+Folio is listed in the [Racket Package Catalog](https://pkgs.racket-lang.org/package/folio). Use a pinned Git checkout and the lockfile for reproducible builds.
 The reader includes a print stylesheet for individual chapters.
 [Whole-book PDF and EPUB export](design/EXPORT.md) is available as a preview. Report issues and proposed changes
 through this repository's Issues. Folio is available under the [MIT License](LICENSE).
