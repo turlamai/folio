@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+pandoc_archive=pandoc-3.8.3-linux-amd64.tar.gz
+epubcheck_archive=epubcheck-5.3.0.zip
+curl -fsSL --retry 3 "https://github.com/jgm/pandoc/releases/download/3.8.3/$pandoc_archive" -o "$scratch/$pandoc_archive"
+curl -fsSL --retry 3 "https://github.com/w3c/epubcheck/releases/download/v5.3.0/$epubcheck_archive" -o "$scratch/$epubcheck_archive"
+(
+  cd "$scratch"
+  printf '%s  %s\n' \
+    c224fab89f827d3623380ecb7c1078c163c769c849a14ac27e8d3bfbb914c9b4 "$pandoc_archive" \
+    6c07e68584b2e2ce2f89fe06e1246dfead3eb36b46b340e7d93524f29dcff6c5 "$epubcheck_archive" | sha256sum -c
+  tar -xzf "$pandoc_archive"
+  unzip -q "$epubcheck_archive"
+)
+export FOLIO_PANDOC="$scratch/pandoc-3.8.3/bin/pandoc"
+raco folio --format pdf --destination "$scratch/quickstart.pdf" export
+raco folio --format epub --destination "$scratch/quickstart.epub" export
+pdfinfo "$scratch/quickstart.pdf"
+pdftotext "$scratch/quickstart.pdf" "$scratch/quickstart.txt"
+grep -q string-append "$scratch/quickstart.txt"
+java -jar "$scratch/epubcheck-5.3.0/epubcheck.jar" "$scratch/quickstart.epub"

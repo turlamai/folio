@@ -52,6 +52,6 @@ currently Chinese.
 ## Status and feedback
 
 A catalog entry is pending. Use a pinned Git checkout to install.
-The reader includes a print stylesheet for individual chapters. Complete PDF
-and EPUB exports are tracked separately. Report issues and proposed changes
+The reader includes a print stylesheet for individual chapters.
+[Whole-book PDF and EPUB export](design/EXPORT.md) is available as a preview. Report issues and proposed changes
 through this repository's Issues. Folio is available under the [MIT License](LICENSE).
