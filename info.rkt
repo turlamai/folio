@@ -5,4 +5,4 @@
 (define build-deps '("rackunit-lib"))
 (define pkg-desc "Pollen publishing framework for technical books")
 (define pkg-authors '("TuringLambdaAI"))
-(define license 'MIT)
+(define license '("MIT"))
