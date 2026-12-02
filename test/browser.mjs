@@ -1,38 +1,14 @@
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { mkdir, readFile, stat } from 'node:fs/promises';
-import { extname, resolve, sep } from 'node:path';
+import { mkdir, readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { serveDirectory } from '../tools/static-server.mjs';
 
 const [source, configFile, screenshotDirectory = 'visual-review'] = process.argv.slice(2);
 if (!source || !configFile) throw new Error('Usage: scripts/browser-test SITE_DIR TEST_CONFIG [SCREENSHOT_DIR]');
 const config = JSON.parse(await readFile(configFile, 'utf8'));
-const root = resolve(source);
-const mimeTypes = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp',
-};
-const server = createServer(async (request, response) => {
-  try {
-    const path = new URL(request.url, 'http://localhost').pathname;
-    let target = resolve(root, '.' + decodeURIComponent(path));
-    if (target !== root && !target.startsWith(root + sep)) throw new Error('Outside publication');
-    if ((await stat(target)).isDirectory()) {
-      if (!path.endsWith('/')) {
-        response.writeHead(308, { location: path + '/' }).end();
-        return;
-      }
-      target = resolve(target, 'index.html');
-    }
-    const data = await readFile(target);
-    response.writeHead(200, { 'content-type': mimeTypes[extname(target)] || 'application/octet-stream' });
-    response.end(data);
-  } catch {
-    response.writeHead(404).end();
-  }
-});
-await new Promise((fulfill, reject) => server.listen(0, '127.0.0.1', fulfill).once('error', reject));
-const base = new URL('http://127.0.0.1:' + server.address().port + '/');
+const server = await serveDirectory(source);
+const { base } = server;
 let browser;
 
 function fencedBlocks(sourceText) {
@@ -199,12 +175,17 @@ try {
     for (const color of ['light', 'dark']) {
       for (const [label, url] of [['home', ''], ['chapter', route.url]]) {
         await page.goto(new URL(url, base).href);
+        await page.evaluate(() => window.scrollTo(0, 0));
         await settings.click();
         await theme.selectOption(color);
         await size.selectOption('normal');
         if (label === 'chapter') await capture('settings-' + width + '-' + color);
         await page.keyboard.press('Escape');
-        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          document.activeElement.blur();
+          window.scrollTo(0, 0);
+        });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await capture(label + '-' + width + '-' + color);
       }

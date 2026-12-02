@@ -34,6 +34,11 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           scripts/browser-test dist examples/quickstart/reader-test.json visual-review
+      - name: Check product home and sample navigation
+        run: node test/site.mjs public-build visual-review
+      - name: Verify whole-book PDF and EPUB
+        timeout-minutes: 9
+        run: scripts/verify-export-ci
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: browser-visual-review

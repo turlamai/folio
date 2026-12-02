@@ -1,0 +1,28 @@
+@page { size: A4; margin: 19mm 19mm 22mm; }
+body {
+  font: 11pt/1.65 system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  color: #25231f;
+  overflow-wrap: anywhere;
+}
+.print-cover { break-after: page; }
+.print-cover li { break-inside: avoid; }
+.print-book-title { font-size: 27pt; line-height: 1.2; margin-block: 12mm 9mm; font-weight: 700; }
+.print-chapter { break-before: page; }
+h1 { font-size: 20pt; line-height: 1.25; }
+h2 { font-size: 15pt; }
+h3 { font-size: 12pt; }
+h1, h2, h3, h4 { break-after: avoid; }
+p, li { orphans: 2; widows: 2; }
+a { color: #813c22; }
+pre {
+  font-size: 9pt; white-space: pre-wrap; padding: 3mm;
+  border: 1px solid #ddd6ca; border-radius: 2mm;
+}
+code { font-family: ui-monospace, Menlo, Consolas, "Noto Sans Mono CJK SC", monospace; }
+img, svg { max-width: 100%; height: auto; }
+figure { margin-inline: 0; break-inside: avoid; }
+table { width: 100%; border-collapse: collapse; margin-block: 4mm; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+td, th { border: 1px solid #b9b3a9; padding: 1.5mm 2mm; }
+th { text-align: start; }
