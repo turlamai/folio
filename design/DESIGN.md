@@ -12,8 +12,10 @@ type and a dark, horizontally scrollable code surface in both themes.
 
 The chapter starts with its original title. The book directory indicates the
 current chapter and the outline follows scroll position. Each remains separate
-from full-book search. The search dialog opens from the toolbar, Ctrl/⌘+K or
-slash. Results carry a passage link. Arrow keys move through results, Enter
+from full-book search. The top-right toolbar presents search as a field-shaped
+button with a magnifying glass, the book-wide search label and the platform
+shortcut. On phones it shows a magnifying glass with a 44 px tap target. The
+search dialog opens from this control, Ctrl/⌘+K or slash. Results carry a passage link. Arrow keys move through results, Enter
 opens a result and Escape restores focus. On phones, the search uses the
 full screen. Reading settings open from the toolbar and expose theme, size
 and focus mode. Focus mode hides side columns while keeping the exit reachable.
