@@ -106,7 +106,53 @@ main > nav:first-child { font-size: .875rem; }
 /* Book reader shell v2: independent navigation, manuscript and chapter outline. */
 .reader-settings { position: sticky; top: 0; z-index: 5; min-height: 60px; }
 .reader-brand { font-size: 1rem; }
-.reader-search-trigger { color: var(--ink-2); }
+.reader-search-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  inline-size: clamp(11rem, 18vw, 15rem);
+  padding-inline: 12px;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.reader-search-icon {
+  position: relative;
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+}
+.reader-search-icon::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.reader-search-icon::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 5px;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  transform-origin: left center;
+}
+.reader-search-shortcut {
+  margin-inline-start: auto;
+  padding: 1px 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font: inherit;
+  font-size: .75rem;
+}
+
 .reader-layout { display: grid; grid-template-columns: minmax(220px,260px) minmax(0,1fr) minmax(160px,210px); max-width: 1660px; margin: auto; align-items: start; }
 .reader-layout main { box-sizing: border-box; width: 100%; max-width: 800px; min-width: 0; font-size: 1.0625rem; padding: 32px clamp(20px,3vw,44px); }
 .reader-sidebar,.reader-outline { position: sticky; top: 76px; max-height: calc(100dvh - 90px); overflow: auto; padding: 16px; box-sizing: border-box; scrollbar-width: thin; }
@@ -188,6 +234,8 @@ main [id]:target { outline: 2px solid var(--accent); outline-offset: 4px; }
   .reader-settings { flex-wrap: nowrap; padding-inline: 12px; }
   .reader-brand { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .reader-settings button { flex: none; padding-inline: 7px; }
+  .reader-search-trigger { justify-content: center; inline-size: 44px; }
+  .reader-search-label, .reader-search-shortcut { display: none; }
   .reader-preferences { margin-inline: auto; }
 }
 @media print {

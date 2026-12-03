@@ -69,7 +69,12 @@ try {
   const passage = route.passages.find(p => p.id.startsWith('folio-passage-') && p.text.length > 30);
   assert.ok(passage, 'Expected a searchable paragraph');
   const query = passage.text.slice(0, 16).trim();
-  await page.locator('.reader-search-trigger').click();
+  const searchTrigger = page.getByRole('button', { name: '搜索全书', exact: true });
+  await searchTrigger.click();
+  assert.equal(await page.locator('#book-search:focus').count(), 1);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.activeElement.matches('.reader-search-trigger'));
+  await searchTrigger.click();
   await page.locator('#book-search').fill(query);
   assert.equal(await page.locator('#book-toc a').count(), config.chapters, 'Search must leave the directory intact');
   const resultUrl = new URL(route.url + '#' + passage.id, base);
@@ -187,6 +192,11 @@ try {
           window.scrollTo(0, 0);
         });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.equal(await searchTrigger.locator('.reader-search-icon').isVisible(), true);
+        assert.equal(await searchTrigger.locator('.reader-search-label').isVisible(), width > 760);
+        assert.equal(await searchTrigger.locator('kbd').isVisible(), width > 760);
+        const triggerBox = await searchTrigger.boundingBox();
+        assert.ok(triggerBox.height >= 44 && triggerBox.width >= (width > 760 ? 176 : 44));
         await capture(label + '-' + width + '-' + color);
       }
       if (width === 390) {

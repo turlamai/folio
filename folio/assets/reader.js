@@ -121,9 +121,22 @@
     searchHeader.append(close);
     dialog.append(searchHeader, search, status, results);
     document.body.append(dialog);
-    const trigger = button("搜索", "reader-search-trigger");
+    const trigger = button("", "reader-search-trigger");
+    const icon = document.createElement("span");
+    icon.className = "reader-search-icon";
+    const triggerLabel = document.createElement("span");
+    triggerLabel.className = "reader-search-label";
+    triggerLabel.textContent = "搜索全书";
+    const shortcut = document.createElement("kbd");
+    shortcut.className = "reader-search-shortcut";
+    const platform = navigator.userAgentData?.platform || navigator.platform;
+    shortcut.textContent = /Mac|iPhone|iPad/.test(platform) ? "⌘ K" : "Ctrl K";
+    icon.setAttribute("aria-hidden", "true");
+    shortcut.setAttribute("aria-hidden", "true");
+    trigger.append(icon, triggerLabel, shortcut);
     trigger.setAttribute("aria-label", "搜索全书");
     trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-controls", dialog.id);
     trigger.setAttribute("aria-keyshortcuts", "Control+K Meta+K /");
     brand.after(trigger);
     function openSearch() { if (!dialog.open) dialog.showModal(); search.focus(); }
