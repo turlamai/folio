@@ -70,6 +70,8 @@ try {
   assert.ok(passage, 'Expected a searchable paragraph');
   const query = passage.text.slice(0, 16).trim();
   const searchTrigger = page.getByRole('button', { name: '搜索全书', exact: true });
+  assert.equal(await searchTrigger.locator('kbd').textContent(),
+    process.platform === 'darwin' ? '⌘ K' : 'Ctrl K');
   await searchTrigger.click();
   assert.equal(await page.locator('#book-search:focus').count(), 1);
   await page.keyboard.press('Escape');

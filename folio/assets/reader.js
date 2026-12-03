@@ -130,7 +130,7 @@
     const shortcut = document.createElement("kbd");
     shortcut.className = "reader-search-shortcut";
     const platform = navigator.userAgentData?.platform || navigator.platform;
-    shortcut.textContent = /Mac|iPhone|iPad/.test(platform) ? "⌘ K" : "Ctrl K";
+    shortcut.textContent = /Mac|iOS|iPhone|iPad/i.test(platform) ? "⌘ K" : "Ctrl K";
     icon.setAttribute("aria-hidden", "true");
     shortcut.setAttribute("aria-hidden", "true");
     trigger.append(icon, triggerLabel, shortcut);
