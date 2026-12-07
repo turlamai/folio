@@ -1,1 +1,5 @@
-{"chapters": 2, "codeFidelity": true}
+{
+  "chapters": 2,
+  "codeFidelity": true,
+  "groupedDirectory": true
+}

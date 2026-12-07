@@ -41,6 +41,29 @@ try {
   const staticPage = await browser.newPage({ javaScriptEnabled: false });
   await staticPage.goto(base.href);
   assert.equal(await staticPage.locator('#book-toc a').count(), config.chapters);
+  if (config.groupedDirectory) {
+    const groups = staticPage.locator('#book-toc details');
+    assert.equal(await groups.count(), 2);
+    const first = groups.first();
+    const nested = groups.nth(1);
+    const link = nested.locator('a');
+    assert.equal(await link.isVisible(), false);
+    await first.locator(':scope > summary').focus();
+    await staticPage.keyboard.press('Enter');
+    assert.equal(await first.getAttribute('open'), '');
+    await nested.locator(':scope > summary').focus();
+    await staticPage.keyboard.press('Space');
+    assert.equal(await nested.getAttribute('open'), '');
+    assert.equal(await link.isVisible(), true);
+    for (const width of [390, 900, 1440]) {
+      await staticPage.setViewportSize({ width, height: 900 });
+      assert.ok(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    const href = await link.getAttribute('href');
+    await link.click();
+    assert.equal(staticPage.url(), new URL(href, base).href);
+    await staticPage.goto(base.href);
+  }
   await staticPage.locator('#book-toc a').first().click();
   assert.equal(await staticPage.locator('main h1').count(), 1);
   await staticPage.close();

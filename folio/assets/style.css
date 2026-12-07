@@ -250,3 +250,10 @@ main [id]:target { outline: 2px solid var(--accent); outline-offset: 4px; }
 .reader-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .reader-dialog-header label { font-weight: 650; }
 .reader-search-dialog > [role="status"] { margin: 12px 0 0; }
+
+/* Optional, static grouped homepage directory. No reader-script dependency. */
+#book-toc .folio-directory-tree { list-style: none; margin-block: 8px 16px; padding-inline-start: 0; }
+#book-toc .folio-directory-tree .folio-directory-tree { padding-inline-start: 12px; }
+#book-toc .folio-directory-tree > li { margin-block: 0; }
+#book-toc .folio-directory-tree summary { padding: 12px 8px; overflow-wrap: anywhere; border-bottom: 1px solid var(--line); font-weight: 600; }
+#book-toc .folio-directory-tree summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

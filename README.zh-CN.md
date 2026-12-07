@@ -25,7 +25,7 @@ python3 -m http.server 8765 --directory dist
 以[示例配置](examples/quickstart/folio.rktd)和[预处理模块](examples/quickstart/stage.rkt)为起点。
 配置中的 `stage` 模块把 Pollen 源写到 `(publication-root)`，再调用 `write-chapter-index`
 记录书籍元信息和章节。构建会渲染章节、为给定版本的正文建立段落锚点、核验结果并产出可部署到
-静态托管的目录。可以在配置中声明公共资产与书籍专用检查。章节路径、旧链接重定向和内容规则由各书维护。
+静态托管的目录。可以在配置中声明公共资产与书籍专用检查。章节路径、旧链接重定向和内容规则由各书维护。长书可选用 `grouped-directory` 生成原生可折叠的多级首页目录，无需 JavaScript，确保每章恰好归属一次。原有平铺目录仍受支持。
 
 两本书都在 CI 中使用完整 Git 提交锁定 Folio。[共享构建动作](.github/actions/build-book/action.yml)
 会构建两次、比较生成结果，并在 Chromium 中验证阅读器。API 与配置见[架构文档](design/ARCHITECTURE.md)。

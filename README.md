@@ -34,7 +34,7 @@ and calls `write-chapter-index` with book metadata and entries. The build
 renders the files, assigns stable passage IDs for a given manuscript, verifies
 the output, and emits a static directory for any static host. A manifest may
 copy public files and supply a book-specific verifier. Keep route shape, legacy
-redirects and content-specific rules in the book repository.
+redirects and content-specific rules in the book repository. For a long book, the optional `grouped-directory` renderer provides nested, keyboard-operable homepage groups without JavaScript; each chapter must be assigned exactly once. Existing flat directories remain supported.
 
 Pin Folio by the full Git commit in CI. The included
 [`build-book` action](.github/actions/build-book/action.yml) builds twice,
