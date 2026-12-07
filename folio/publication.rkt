@@ -1,7 +1,7 @@
 #lang racket/base
 (require json net/uri-codec racket/file racket/list racket/path racket/runtime-path racket/string
          "tables.rkt" "private/passages.rkt")
-(provide publication-root write-chapter-index markdown-chapter html-escape static-directory
+(provide publication-root write-chapter-index markdown-chapter html-escape static-directory grouped-directory
          build-book check-book check check-static-directory chapter-template)
 
 (define publication-root (make-parameter #f))
@@ -24,6 +24,42 @@
                     (html-escape (string-append prefix (hash-ref entry 'url)))
                     (html-escape (hash-ref entry 'title)))))
    "</ol>"))
+
+;; A directory outline contains chapter slugs or (list title children) groups.
+;; Route shape, taxonomy and order belong to the manuscript repository.
+(define (grouped-directory entries outline [prefix ""])
+  (define (label? v) (and (string? v) (not (string=? (string-trim v) ""))))
+  (define by-slug (for/hash ([entry (in-list entries)])
+                    (values (hash-ref entry 'slug) entry)))
+  (check (= (hash-count by-slug) (length entries)) "Duplicate entry slug")
+  (define (slugs nodes)
+    (check (and (list? nodes) (pair? nodes)) "Empty or invalid directory group")
+    (append-map
+     (lambda (node)
+       (cond [(string? node) (list node)]
+             [(and (list? node) (= (length node) 2) (label? (car node)))
+              (slugs (cadr node))]
+             [else (error 'folio "Invalid directory node: ~e" node)]))
+     nodes))
+  (define assigned (slugs outline))
+  (check (equal? (sort assigned string<?) (sort (hash-keys by-slug) string<?))
+         "Grouped directory must contain each chapter exactly once")
+  (define (render nodes)
+    (string-append
+     "<ul class=\"folio-directory-tree\">"
+     (apply string-append
+            (for/list ([node (in-list nodes)])
+              (if (string? node)
+                  (let ([entry (hash-ref by-slug node)])
+                    (format "<li><a href=\"~a\">~a</a></li>"
+                            (html-escape (string-append prefix (hash-ref entry 'url)))
+                            (html-escape (hash-ref entry 'title))))
+                  (format "<li><details><summary>~a（~a 章）</summary>~a</details></li>"
+                          (html-escape (car node))
+                          (length (slugs (cadr node)))
+                          (render (cadr node))))))
+     "</ul>"))
+  (render outline))
 
 (define (chapter-template title prefix slug #:lang [lang "zh-CN"] #:icon [icon #f])
   (format #<<HTML
@@ -223,3 +259,22 @@ HTML
            (rename-file-or-directory temporary root)))))
     (lambda ()
       (when (directory-exists? temporary) (delete-directory/files temporary)))))
+
+(module+ test
+  (require rackunit)
+  (define sample
+    (list (hasheq 'slug "a" 'url "a.html" 'title "A & B")
+          (hasheq 'slug "b" 'url "b.html" 'title "B < C")))
+  (define outline '("a" ("Practice & tools" (("Topic" ("b"))))))
+  (define rendered (grouped-directory sample outline "../"))
+  (check-true (string-contains? rendered "href=\"../a.html\">A &amp; B"))
+  (check-true (string-contains? rendered "href=\"../b.html\">B &lt; C"))
+  (check-true (string-contains? rendered "Practice &amp; tools（1 章）"))
+  (check-equal? (length (regexp-match* #rx"<details>" rendered)) 2)
+  (check-equal? (length (regexp-match* #rx"<a href=" rendered)) 2)
+  (check-false (string-contains? (static-directory sample) "<details>"))
+  (for ([bad (in-list '(() ("a") ("a" "b" "a") ("a" "unknown")
+                       ("a" ("" ("b"))) ("a" ("Empty" ()))
+                       ("a" ("Malformed" "b"))))])
+    (check-exn exn:fail? (lambda () (grouped-directory sample bad))))
+  (check-exn exn:fail? (lambda () (grouped-directory (append sample sample) outline))))

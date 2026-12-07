@@ -22,7 +22,14 @@ list of chapter entries. Use a stable `id` to keep preferences across versions,
 `title` for the reader title, and `repository` and `branch` to enable GitHub
 feedback. Entries have `slug`, `url`, `source`, `title` and `text`.
 `chapter-template` supplies the reader's Pollen wrapper, and
-`static-directory` supplies homepage navigation. Explicitly generated volume,
+`static-directory` supplies flat homepage navigation. The opt-in `grouped-directory` accepts the same entries, an outline and an optional URL prefix. Outline nodes are existing chapter slug strings or `(list title children)` groups, for example:
+
+```racket
+(grouped-directory entries
+  '("hello" ("出版实战" (("构建与验证" ("publishing"))))))
+```
+
+All chapters must occur exactly once; unknown, omitted, duplicated or empty group entries fail the build. Titles and URLs come from the original index, groups use native details/summary, and the outline does not change chapter order, sidebar, search or reading state. Explicitly generated volume,
 redirect, sitemap and error routes can be added directly by the stage.
 
 After rendering, Folio indexes visible manuscript blocks and adds IDs without

@@ -18,6 +18,6 @@
                 "<main><h1>" title "</h1><p>通过两章示例试用目录、全文搜索和阅读设置。</p>"
                 "<label for=\"book-search\">搜索全书</label><input id=\"book-search\" type=\"search\">"
                 "<p id=\"book-count\"></p><nav id=\"book-toc\" aria-label=\"章节目录\">"
-                (static-directory entries) "</nav></main><script src=\"chapters.js\" defer></script>"
+                (grouped-directory entries '("hello" ("出版实战" (("构建与验证" ("publishing")))))) "</nav></main><script src=\"chapters.js\" defer></script>"
                 "<script src=\"reader.js\" defer></script></html>")
  (build-path root "index.html"))
