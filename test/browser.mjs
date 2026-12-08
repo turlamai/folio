@@ -41,28 +41,59 @@ try {
   const staticPage = await browser.newPage({ javaScriptEnabled: false });
   await staticPage.goto(base.href);
   assert.equal(await staticPage.locator('#book-toc a').count(), config.chapters);
-  if (config.groupedDirectory) {
-    const groups = staticPage.locator('#book-toc details');
-    assert.equal(await groups.count(), 2);
-    const first = groups.first();
-    const nested = groups.nth(1);
-    const link = nested.locator('a');
-    assert.equal(await link.isVisible(), false);
-    await first.locator(':scope > summary').focus();
-    await staticPage.keyboard.press('Enter');
-    assert.equal(await first.getAttribute('open'), '');
-    await nested.locator(':scope > summary').focus();
-    await staticPage.keyboard.press('Space');
-    assert.equal(await nested.getAttribute('open'), '');
-    assert.equal(await link.isVisible(), true);
+  // Detect the shared renderer, rather than hard-coding the quickstart's tree.
+  // Flat directory books remain supported without a new configuration field.
+  const grouped = await staticPage.locator('#book-toc > .folio-directory-tree').count() === 1;
+  if (config.groupedDirectory) assert.ok(grouped, 'Expected grouped homepage directory');
+  const staticUrls = await staticPage.locator('#book-toc a').evaluateAll(links => links.map(link => link.href));
+  assert.equal(new Set(staticUrls).size, config.chapters, 'Duplicate static directory URL');
+  if (grouped) {
+    const groups = await staticPage.locator('#book-toc details').all();
+    assert.ok(groups.length > 0, 'Empty grouped directory');
+    assert.equal(await staticPage.locator('#book-toc details[open]').count(), 0,
+      'Groups must start collapsed');
+    const hiddenLink = staticPage.locator('#book-toc details a').first();
+    assert.equal(await hiddenLink.isVisible(), false);
+    // DOM preorder opens parents before children; reverse order closes children
+    // before parents, including arbitrary-depth trees with multiple siblings.
+    for (const [index, group] of groups.entries()) {
+      const summary = group.locator(':scope > summary');
+      assert.equal(await summary.count(), 1);
+      assert.ok((await summary.textContent()).trim(), 'Empty group label');
+      assert.ok(await summary.isVisible(), 'Group parent was not opened');
+      await summary.focus();
+      await staticPage.keyboard.press(index % 2 ? 'Space' : 'Enter');
+      assert.equal(await group.getAttribute('open'), '', 'Keyboard did not open group');
+    }
+    const visible = await staticPage.locator('#book-toc a:visible').count();
+    assert.equal(visible, config.chapters, 'Expanded directory hides chapter links');
     for (const width of [390, 900, 1440]) {
       await staticPage.setViewportSize({ width, height: 900 });
-      assert.ok(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.ok(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        'Expanded homepage directory overflows at ' + width + 'px');
     }
-    const href = await link.getAttribute('href');
-    await link.click();
+    for (const group of groups.slice().reverse()) {
+      const summary = group.locator(':scope > summary');
+      await summary.focus();
+      await staticPage.keyboard.press('Space');
+      assert.equal(await group.getAttribute('open'), null, 'Keyboard did not close group');
+    }
+    assert.equal(await hiddenLink.isVisible(), false, 'Collapsed group exposes a chapter link');
+    // Reopen the ancestors of a real chapter, then use the actual link.
+    for (const group of await hiddenLink.locator('xpath=ancestor::details').all()) {
+      await group.locator(':scope > summary').click();
+    }
+    assert.ok(await hiddenLink.isVisible());
+    const href = await hiddenLink.getAttribute('href');
+    await hiddenLink.click();
     assert.equal(staticPage.url(), new URL(href, base).href);
+    assert.equal(await staticPage.locator('main h1').count(), 1);
     await staticPage.goto(base.href);
+    const first = staticPage.locator('#book-toc a').first();
+    for (const group of await first.locator('xpath=ancestor::details').all()) {
+      await group.locator(':scope > summary').click();
+    }
+    console.log('Grouped directory passed keyboard and expanded-layout checks for ' + groups.length + ' groups.');
   }
   await staticPage.locator('#book-toc a').first().click();
   assert.equal(await staticPage.locator('main h1').count(), 1);
@@ -88,6 +119,9 @@ try {
     assert.equal(await page.locator('html').getAttribute('data-size'), 'large');
   }
   const chapters = await page.evaluate(() => window.BOOK_CHAPTERS);
+  assert.deepEqual(staticUrls.slice().sort(),
+    chapters.map(entry => new URL(entry.url, base).href).sort(),
+    'Static directory differs from the chapter index');
   const route = chapters[1];
   const passage = route.passages.find(p => p.id.startsWith('folio-passage-') && p.text.length > 30);
   assert.ok(passage, 'Expected a searchable paragraph');
@@ -223,6 +257,14 @@ try {
         const triggerBox = await searchTrigger.boundingBox();
         assert.ok(triggerBox.height >= 44 && triggerBox.width >= (width > 760 ? 176 : 44));
         await capture(label + '-' + width + '-' + color);
+        if (grouped && label === 'home') {
+          const summaries = await page.locator('#book-toc details > summary').all();
+          for (const summary of summaries) await summary.click();
+          assert.equal(await page.locator('#book-toc a:visible').count(), config.chapters);
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await capture('home-expanded-' + width + '-' + color);
+        }
       }
       if (width === 390) {
         await page.locator('.reader-menu').click();
