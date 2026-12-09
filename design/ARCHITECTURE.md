@@ -29,7 +29,7 @@ feedback. Entries have `slug`, `url`, `source`, `title` and `text`.
   '("hello" ("出版实战" (("构建与验证" ("publishing"))))))
 ```
 
-All chapters must occur exactly once; unknown, omitted, duplicated or empty group entries fail the build. Titles and URLs come from the original index, groups use native details/summary, and the outline does not change chapter order, sidebar, search or reading state. Explicitly generated volume,
+All chapters must occur exactly once; unknown, omitted, duplicated or empty group entries fail the build. Titles and URLs come from the original index, groups use native details/summary, and the outline does not change chapter order, sidebar, search or reading state. The shared browser verifier detects the renderer from its HTML (optional `groupedDirectory: true` requires it). It checks exact URL coverage against the index, keyboard expansion/collapse of every group without JavaScript, expanded layout at 390/900/1440 px, chapter navigation, and expanded homepage screenshots in both themes. Explicitly generated volume,
 redirect, sitemap and error routes can be added directly by the stage.
 
 After rendering, Folio indexes visible manuscript blocks and adds IDs without
